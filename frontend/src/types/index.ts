@@ -11,6 +11,7 @@ export type PageKey =
   | 'purchases'
   | 'suppliers'
   | 'customers'
+  | 'customer_ledger'
   | 'reports'
   | 'settings';
 
@@ -441,4 +442,87 @@ export interface ImportJobRow {
   created_by_username?: string | null;
   created_at: string;
   updated_at?: string;
+}
+
+export type CustomerLedgerEntryType = 'SALE' | 'PAYMENT' | 'RETURN' | 'ADJUSTMENT';
+
+export interface CustomerLedgerSummaryRow extends Customer {
+  customer_code: string;
+  total_purchases: number;
+  total_payments: number;
+  total_returns: number;
+  last_transaction_date?: string | null;
+  balance_status: 'DUE_PENDING' | 'SETTLED';
+}
+
+export interface CustomerLedgerSummaryTotals {
+  customerCount: number;
+  customersWithDue: number;
+  settledCustomers: number;
+  totalPurchases: number;
+  totalPayments: number;
+  totalReturns: number;
+  totalOutstanding: number;
+}
+
+export interface CustomerLedgerSummaryResponse {
+  customers: CustomerLedgerSummaryRow[];
+  totals: CustomerLedgerSummaryTotals;
+}
+
+export interface CustomerLedgerEntry {
+  id: string;
+  type: CustomerLedgerEntryType;
+  date: string | null;
+  transactionId: string;
+  invoiceId: number | null;
+  invoiceNo: string | null;
+  invoiceStatus?: string | null;
+  paymentId?: number | null;
+  paymentMode?: string | null;
+  referenceNo?: string | null;
+  returnId?: number | null;
+  description: string;
+  debit: number;
+  credit: number;
+  balance: number;
+}
+
+export interface CustomerLedgerStatementSummary {
+  openingBalance: number;
+  totalDebit: number;
+  totalCredit: number;
+  periodClosingBalance: number;
+  currentOutstandingBalance: number;
+  hasPendingBalance: boolean;
+  balanceStatus: 'DUE_PENDING' | 'SETTLED';
+  lastTransactionDate?: string | null;
+  totalPurchases: number;
+  totalPayments: number;
+  totalReturns: number;
+  pendingReturnsCount: number;
+  pendingReturnsAmount: number;
+  totalTimelineEntries: number;
+}
+
+export interface CustomerLedgerPagination {
+  page: number;
+  size: number;
+  totalElements: number;
+  totalPages: number;
+}
+
+export interface CustomerLedgerStatementResponse {
+  customer: Customer & { customer_code: string };
+  summary: CustomerLedgerStatementSummary;
+  entries: CustomerLedgerEntry[];
+  pagination: CustomerLedgerPagination;
+  appliedFilters: {
+    from: string;
+    to: string;
+    type: string;
+    invoiceNo: string;
+    paymentRef: string;
+    sortDir: 'asc' | 'desc';
+  };
 }

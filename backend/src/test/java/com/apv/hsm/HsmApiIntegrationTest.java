@@ -343,6 +343,31 @@ class HsmApiIntegrationTest {
         assertThat(postJson("/api/sales/returns/" + salesReturnId + "/approve", adminToken, Map.of("locationId", mainLocId)).get("status"))
                 .isEqualTo(200);
 
+        // 9b. Customer Ledger verification as Seller
+        var ledgerSummaryRes = getJson("/api/customers/ledger-summary?search=Ramesh", sellerToken);
+        assertThat(ledgerSummaryRes.get("status")).isEqualTo(200);
+        List<Map<String, Object>> ledgerCustomers = (List<Map<String, Object>>) ((Map<String, Object>) ledgerSummaryRes.get("body")).get("customers");
+        assertThat(ledgerCustomers).hasSize(1);
+        assertThat(ledgerCustomers.get(0).get("customer_code")).isNotNull();
+        assertThat(((Number) ledgerCustomers.get(0).get("outstanding_balance")).doubleValue()).isEqualTo(0.0);
+
+        var stmtRes = getJson("/api/customers/" + customerId + "/ledger/entries?sortDir=asc&page=0&size=50", sellerToken);
+        assertThat(stmtRes.get("status")).isEqualTo(200);
+        Map<String, Object> stmtBody = (Map<String, Object>) stmtRes.get("body");
+        Map<String, Object> stmtSummary = (Map<String, Object>) stmtBody.get("summary");
+        List<Map<String, Object>> stmtEntries = (List<Map<String, Object>>) stmtBody.get("entries");
+        assertThat(((Number) stmtSummary.get("currentOutstandingBalance")).doubleValue()).isEqualTo(0.0);
+        assertThat(stmtEntries).isNotEmpty();
+        assertThat(((Number) stmtEntries.get(stmtEntries.size() - 1).get("balance")).doubleValue()).isEqualTo(0.0);
+
+        // Filter & validation checks on Customer Ledger
+        assertThat(getJson("/api/customers/" + customerId + "/ledger/entries?type=PAYMENT&paymentRef=UPI-REF-77", sellerToken).get("status"))
+                .isEqualTo(200);
+        assertThat(getJson("/api/customers/999999/ledger/entries", sellerToken).get("status")).isEqualTo(404);
+        assertThat(getJson("/api/customers/0/ledger/entries", sellerToken).get("status")).isEqualTo(400);
+        assertThat(getJson("/api/customers/" + customerId + "/ledger/entries?from=bad-date", sellerToken).get("status")).isEqualTo(400);
+        assertThat(getJson("/api/customers/ledger-summary", null).get("status")).isEqualTo(401);
+
         // 10. Dashboards & All 8 Reports
         assertThat(getJson("/api/dashboard/admin", adminToken).get("status")).isEqualTo(200);
         assertThat(getJson("/api/dashboard/seller", sellerToken).get("status")).isEqualTo(200);

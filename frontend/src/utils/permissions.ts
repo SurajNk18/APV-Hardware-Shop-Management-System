@@ -7,6 +7,7 @@ export const SELLER_ALLOWED_PAGES: PageKey[] = [
   'sales',
   'products',
   'customers',
+  'customer_ledger',
 ];
 
 export const ADMIN_ONLY_PAGES: PageKey[] = [
@@ -39,6 +40,7 @@ const PAGE_PERMISSIONS: Record<PageKey, string[]> = {
   purchases: ['PURCHASE_MANAGE'],
   suppliers: ['SUPPLIER_MANAGE', 'PURCHASE_MANAGE'],
   customers: ['CUSTOMER_MANAGE', 'SALE_CREATE'],
+  customer_ledger: ['CUSTOMER_MANAGE', 'SALE_VIEW', 'REPORT_VIEW'],
   reports: ['REPORT_VIEW'],
   settings: ['SETTINGS_MANAGE', 'USER_MANAGE', 'AUDIT_VIEW'],
 };

@@ -13,6 +13,7 @@ import { InventoryPage } from './pages/InventoryPage';
 import { PurchasesPage } from './pages/PurchasesPage';
 import { SuppliersPage } from './pages/SuppliersPage';
 import { CustomersPage } from './pages/CustomersPage';
+import { CustomerLedgerPage } from './pages/CustomerLedgerPage';
 import { ReportsPage } from './pages/ReportsPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { canAccessPage } from './utils/permissions';
@@ -47,6 +48,7 @@ function MainRouter() {
       {page === 'purchases' && <PurchasesPage />}
       {page === 'suppliers' && <SuppliersPage />}
       {page === 'customers' && <CustomersPage />}
+      {page === 'customer_ledger' && <CustomerLedgerPage />}
       {page === 'reports' && <ReportsPage />}
       {page === 'settings' && <SettingsPage />}
     </AppShell>

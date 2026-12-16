@@ -26,3 +26,7 @@ logs/
 # Operating system
 .DS_Store
 Thumbs.db
+
+# Do not upload environment and application configuration
+.env.example
+backend/src/main/resources/application.properties

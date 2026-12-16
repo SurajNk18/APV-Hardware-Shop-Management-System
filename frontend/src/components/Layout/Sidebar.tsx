@@ -10,6 +10,7 @@ import {
   ClipboardList,
   Truck,
   Users,
+  BookOpen,
   BarChart3,
   Settings,
   ChevronLeft,
@@ -87,24 +88,68 @@ export function Sidebar({
         {visibleItems.map((item) => {
           const Icon = item.icon;
           const active = activePage === item.key;
+          const showSellerCustomerSubmenu =
+            item.key === 'customers' &&
+            user?.role === 'SELLER' &&
+            canAccessPage(user, 'customer_ledger');
+          const ledgerActive = activePage === 'customer_ledger';
+
           return (
-            <button
-              key={item.key}
-              type="button"
-              onClick={() => {
-                onNavigate(item.key);
-                onCloseMobile();
-              }}
-              title={collapsed ? item.label : undefined}
-              className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
-                active
-                  ? 'bg-[#0F766E] text-white shadow-xs'
-                  : 'text-[#CBD5E1] hover:bg-[#334E68] hover:text-white'
-              }`}
-            >
-              <Icon className="w-4 h-4 shrink-0" />
-              {!collapsed && <span className="truncate">{item.label}</span>}
-            </button>
+            <div key={item.key}>
+              <button
+                type="button"
+                onClick={() => {
+                  onNavigate(item.key);
+                  onCloseMobile();
+                }}
+                title={collapsed ? item.label : undefined}
+                className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
+                  active
+                    ? 'bg-[#0F766E] text-white shadow-xs'
+                    : 'text-[#CBD5E1] hover:bg-[#334E68] hover:text-white'
+                }`}
+              >
+                <Icon className="w-4 h-4 shrink-0" />
+                {!collapsed && <span className="truncate">{item.label}</span>}
+              </button>
+
+              {showSellerCustomerSubmenu &&
+                (collapsed ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onNavigate('customer_ledger');
+                      onCloseMobile();
+                    }}
+                    title="Customer Ledger"
+                    className={`mt-1 w-full flex items-center justify-center px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
+                      ledgerActive
+                        ? 'bg-[#0F766E] text-white shadow-xs'
+                        : 'text-[#CBD5E1] hover:bg-[#334E68] hover:text-white'
+                    }`}
+                  >
+                    <BookOpen className="w-4 h-4 shrink-0" />
+                  </button>
+                ) : (
+                  <div className="mt-1 ml-4 pl-2.5 border-l border-[#334E68] space-y-1">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onNavigate('customer_ledger');
+                        onCloseMobile();
+                      }}
+                      className={`w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs font-medium transition-colors ${
+                        ledgerActive
+                          ? 'bg-[#0F766E] text-white shadow-xs'
+                          : 'text-[#CBD5E1] hover:bg-[#334E68] hover:text-white'
+                      }`}
+                    >
+                      <BookOpen className="w-3.5 h-3.5 shrink-0" />
+                      <span className="truncate">Customer Ledger</span>
+                    </button>
+                  </div>
+                ))}
+            </div>
           );
         })}
       </nav>

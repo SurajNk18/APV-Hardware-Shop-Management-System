@@ -4,6 +4,7 @@ import com.apv.hsm.exception.ApiException;
 import com.apv.hsm.model.AuthUser;
 import com.apv.hsm.service.AuditService;
 import com.apv.hsm.service.AuthService;
+import com.apv.hsm.service.CustomerLedgerService;
 import com.apv.hsm.service.DbHelper;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpStatus;
@@ -22,12 +23,20 @@ public class CustomerController {
     private final AuthService authService;
     private final AuditService auditService;
     private final DbHelper db;
+    private final CustomerLedgerService customerLedgerService;
 
-    public CustomerController(JdbcTemplate jdbc, AuthService authService, AuditService auditService, DbHelper db) {
+    public CustomerController(
+            JdbcTemplate jdbc,
+            AuthService authService,
+            AuditService auditService,
+            DbHelper db,
+            CustomerLedgerService customerLedgerService
+    ) {
         this.jdbc = jdbc;
         this.authService = authService;
         this.auditService = auditService;
         this.db = db;
+        this.customerLedgerService = customerLedgerService;
     }
 
     @GetMapping
@@ -89,6 +98,34 @@ public class CustomerController {
                 "invoices", invoices,
                 "payments", payments
         );
+    }
+
+    @GetMapping("/ledger-summary")
+    public Map<String, Object> ledgerSummary(
+            HttpServletRequest req,
+            @RequestParam(required = false, defaultValue = "") String search
+    ) {
+        AuthUser user = authService.requireAuth(req);
+        authService.requireAnyPermission(user, "CUSTOMER_MANAGE", "SALE_VIEW", "REPORT_VIEW");
+        return customerLedgerService.listCustomerSummary(search);
+    }
+
+    @GetMapping("/{id}/ledger/entries")
+    public Map<String, Object> ledgerEntries(
+            HttpServletRequest req,
+            @PathVariable long id,
+            @RequestParam(required = false, defaultValue = "") String from,
+            @RequestParam(required = false, defaultValue = "") String to,
+            @RequestParam(required = false, defaultValue = "ALL") String type,
+            @RequestParam(required = false, defaultValue = "") String invoiceNo,
+            @RequestParam(required = false, defaultValue = "") String paymentRef,
+            @RequestParam(required = false, defaultValue = "desc") String sortDir,
+            @RequestParam(required = false, defaultValue = "0") int page,
+            @RequestParam(required = false, defaultValue = "15") int size
+    ) {
+        AuthUser user = authService.requireAuth(req);
+        authService.requireAnyPermission(user, "CUSTOMER_MANAGE", "SALE_VIEW", "REPORT_VIEW");
+        return customerLedgerService.getCustomerStatement(id, from, to, type, invoiceNo, paymentRef, sortDir, page, size);
     }
 
     @PostMapping
